@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Advanced Blog App</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(120deg, #667eea, #764ba2);
+      margin: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      background: #6a11cb;
+      color: white;
+      font-size: 28px;
+    }
+
+    .container {
+      width: 80%;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 20px;
+      background: #ff416c;
+      color: white;
+      cursor: pointer;
+    }
+
+    .post {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 10px;
+      color: white;
+    }
+
+    .actions {
+      margin-top: 10px;
+    }
+
+    .like-btn {
+      background: #00c9ff;
+      margin-right: 10px;
+    }
+
+    .delete-btn {
+      background: red;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>🔥 My Blog 🔥</header>
+
+<div class="container">
+  <h2>Create Post</h2>
+
+  <input id="title" placeholder="Title">
+  <textarea id="content" placeholder="Write blog..."></textarea>
+
+  <button onclick="addPost()">Post</button>
+
+  <h2>All Posts</h2>
+  <div id="posts"></div>
+</div>
+
+<script>
+async function addPost() {
+  const title = document.getElementById("title").value;
+  const content = document.getElementById("content").value;
+
+  await fetch("http://localhost:5000/addPost", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({title, content, likes: 0})
+  });
+
+  loadPosts();
+}
+
+async function deletePost(id) {
+  await fetch(`http://localhost:5000/delete/${id}`, {
+    method: "DELETE"
+  });
+  loadPosts();
+}
+
+async function likePost(id) {
+  await fetch(`http://localhost:5000/like/${id}`, {
+    method: "PUT"
+  });
+  loadPosts();
+}
+
+async function loadPosts() {
+  const res = await fetch("http://localhost:5000/posts");
+  const data = await res.json();
+
+  const postsDiv = document.getElementById("posts");
+  postsDiv.innerHTML = "";
+
+  data.forEach(post => {
+    postsDiv.innerHTML += `
+      <div class="post">
+        <h3>${post.title}</h3>
+        <p>${post.content}</p>
+
+        <div class="actions">
+          <button class="like-btn" onclick="likePost('${post._id}')">
+            ❤️ ${post.likes || 0}
+          </button>
+          <button class="delete-btn" onclick="deletePost('${post._id}')">
+            🗑 Delete
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+loadPosts();
+</script>
+
+</body>
+</html>
